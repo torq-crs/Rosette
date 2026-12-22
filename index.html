@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>2D Stress &amp; Strain Rosette Analyser — EMT 5203</title>
+<link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+<header class="site-header">
+  <div class="wrap">
+    <h1>2D Stress &amp; Strain Rosette Analyser</h1>
+    <p class="sub">EMT 5203 Experimental Stress Analysis &middot; BSc Mechatronic Engineering</p>
+  </div>
+</header>
+
+<nav class="tabs wrap" role="tablist" aria-label="Sections">
+  <button class="tab is-active" data-panel="stress" role="tab" aria-selected="true">1 &middot; 2D Stress Analysis</button>
+  <button class="tab" data-panel="rosette" role="tab" aria-selected="false">2 &middot; Strain Rosette Analysis</button>
+  <button class="tab" data-panel="validation" role="tab" aria-selected="false">3 &middot; Validation</button>
+</nav>
+
+<main class="wrap">
+
+<!-- ==================== PANEL 1 : 2D STRESS ==================== -->
+<section id="panel-stress" class="panel is-active">
+
+  <div class="layout">
+    <aside class="card">
+      <h2>Inputs</h2>
+
+      <div class="field">
+        <label for="sx">&sigma;<sub>x</sub></label>
+        <div class="inrow"><input id="sx" type="number" step="any" value="100" /><span class="unit">MPa</span></div>
+      </div>
+
+      <div class="field">
+        <label for="sy">&sigma;<sub>y</sub></label>
+        <div class="inrow"><input id="sy" type="number" step="any" value="40" /><span class="unit">MPa</span></div>
+      </div>
+
+      <div class="field">
+        <label for="txy">&tau;<sub>xy</sub></label>
+        <div class="inrow"><input id="txy" type="number" step="any" value="30" /><span class="unit">MPa</span></div>
+      </div>
+
+      <div class="field">
+        <label for="theta">Plane angle &theta;</label>
+        <div class="inrow"><input id="theta" type="number" step="any" value="30" /><span class="unit">deg</span></div>
+      </div>
+
+      <p class="hint">
+        &theta; is measured <strong>counter-clockwise from the +x axis</strong>.
+        Stresses are positive as shown in the sign-convention table below.
+      </p>
+    </aside>
+
+    <section class="card">
+      <h2>Results</h2>
+      <div id="stress-warn" class="banner banner-warn" hidden></div>
+
+      <div class="results">
+        <div class="res"><span class="k">&sigma;<sub>1</sub> (principal)</span><span class="v"><b id="st_s1">—</b> <i>MPa</i></span></div>
+        <div class="res"><span class="k">&sigma;<sub>2</sub> (principal)</span><span class="v"><b id="st_s2">—</b> <i>MPa</i></span></div>
+        <div class="res"><span class="k">&theta;<sub>p</sub> for &sigma;<sub>1</sub></span><span class="v"><b id="st_tp">—</b> <i>deg</i></span></div>
+        <div class="res"><span class="k">&theta;<sub>p</sub> for &sigma;<sub>2</sub></span><span class="v"><b id="st_tp2">—</b> <i>deg</i></span></div>
+        <div class="res"><span class="k">&tau;<sub>max</sub> (in-plane)</span><span class="v"><b id="st_tmax">—</b> <i>MPa</i></span></div>
+        <div class="res"><span class="k">&theta;<sub>s</sub> for +&tau;<sub>max</sub></span><span class="v"><b id="st_ts">—</b> <i>deg</i></span></div>
+        <div class="res"><span class="k">&sigma;<sub>avg</sub> on shear plane</span><span class="v"><b id="st_savg">—</b> <i>MPa</i></span></div>
+        <div class="res"><span class="k">&sigma;<sub>&theta;</sub> on selected plane</span><span class="v"><b id="st_stheta">—</b> <i>MPa</i></span></div>
+        <div class="res"><span class="k">&tau;<sub>&theta;</sub> on selected plane</span><span class="v"><b id="st_ttheta">—</b> <i>MPa</i></span></div>
+        <div class="res"><span class="k">&sigma;<sub>&theta;+90&deg;</sub></span><span class="v"><b id="st_sthetaperp">—</b> <i>MPa</i></span></div>
+      </div>
+    </section>
+  </div>
+
+  <div class="layout layout-figs">
+    <figure class="card fig">
+      <h2>Mohr&rsquo;s Circle</h2>
+      <div id="mohr"></div>
+      <figcaption>
+        &sigma; plotted to the right, &tau; plotted <strong>downward positive</strong>.
+        A counter-clockwise rotation &theta; of the element corresponds to a
+        counter-clockwise rotation 2&theta; on the circle.
+      </figcaption>
+    </figure>
+
+    <figure class="card fig">
+      <h2>Rotated Stress Element</h2>
+      <div id="element"></div>
+      <figcaption>
+        Solid square: element rotated by &theta; (counter-clockwise).
+        Dashed square: original orientation. Arrows show tension (blue),
+        compression (orange) and shear (violet).
+      </figcaption>
+    </figure>
+  </div>
+
+  <div class="card">
+    <h2>Sign conventions</h2>
+    <table class="signtable">
+      <tr><th>Quantity</th><th>Positive when</th></tr>
+      <tr><td>&sigma;<sub>x</sub>, &sigma;<sub>y</sub></td><td>Tensile (arrow points away from the face)</td></tr>
+      <tr><td>&tau;<sub>xy</sub></td><td>On the +x face it acts in the +y direction</td></tr>
+      <tr><td>&theta;</td><td>Measured counter-clockwise from the +x axis</td></tr>
+      <tr><td>&tau; on Mohr diagram</td><td>Plotted <em>downward</em> positive (Hibbeler convention)</td></tr>
+      <tr><td>Strains</td><td>Tensile positive; &gamma; is the <em>engineering</em> shear strain</td></tr>
+    </table>
+  </div>
+
+</section>
+
+<!-- ==================== PANEL 2 : ROSETTE ==================== -->
+<section id="panel-rosette" class="panel">
+
+  <div class="layout">
+    <aside class="card">
+      <h2>Rosette geometry</h2>
+
+      <div class="radios">
+        <label><input type="radio" name="rtype" value="rectangular" checked /> Rectangular (0&deg;, 45&deg;, 90&deg;)</label>
+        <label><input type="radio" name="rtype" value="delta" /> Delta (0&deg;, 60&deg;, 120&deg;)</label>
+      </div>
+
+      <div class="field">
+        <label for="e0">&epsilon;<sub>0</sub></label>
+        <div class="inrow"><input id="e0" type="number" step="any" value="400" /><span class="unit">&micro;&epsilon;</span></div>
+      </div>
+
+      <div class="field">
+        <label for="e1"><span id="lbl-e1">&epsilon;<sub>45</sub></span></label>
+        <div class="inrow"><input id="e1" type="number" step="any" value="200" /><span class="unit">&micro;&epsilon;</span></div>
+      </div>
+
+      <div class="field">
+        <label for="e2"><span id="lbl-e2">&epsilon;<sub>90</sub></span></label>
+        <div class="inrow"><input id="e2" type="number" step="any" value="-100" /><span class="unit">&micro;&epsilon;</span></div>
+      </div>
+
+      <hr />
+
+      <div class="field">
+        <label for="E">Young&rsquo;s modulus E</label>
+        <div class="inrow"><input id="E" type="number" step="any" value="200" /><span class="unit">GPa</span></div>
+      </div>
+
+      <div class="field">
+        <label for="nu">Poisson&rsquo;s ratio &nu;</label>
+        <div class="inrow"><input id="nu" type="number" step="any" value="0.30" /><span class="unit">—</span></div>
+      </div>
+
+      <p class="hint">
+        E and &nu; affect only the stress output. They are used with the
+        plane-stress isotropic elasticity relations
+        &sigma; = E/(1&minus;&nu;&sup2;) &middot; (&epsilon; + &nu;&epsilon;<sub>&perp;</sub>)
+        and G = E / [2(1+&nu;)].
+      </p>
+    </aside>
+
+    <section class="card">
+      <h2>Results</h2>
+      <div id="rosette-warn" class="banner banner-warn" hidden></div>
+
+      <h3>Strain state</h3>
+      <div class="results">
+        <div class="res"><span class="k">&epsilon;<sub>x</sub></span><span class="v"><b id="ro_ex">—</b> <i>&micro;&epsilon;</i></span></div>
+        <div class="res"><span class="k">&epsilon;<sub>y</sub></span><span class="v"><b id="ro_ey">—</b> <i>&micro;&epsilon;</i></span></div>
+        <div class="res"><span class="k">&gamma;<sub>xy</sub> (engineering)</span><span class="v"><b id="ro_gxy">—</b> <i>&micro;&epsilon;</i></span></div>
+        <div class="res"><span class="k">&epsilon;<sub>1</sub> (principal)</span><span class="v"><b id="ro_e1">—</b> <i>&micro;&epsilon;</i></span></div>
+        <div class="res"><span class="k">&epsilon;<sub>2</sub> (principal)</span><span class="v"><b id="ro_e2">—</b> <i>&micro;&epsilon;</i></span></div>
+        <div class="res"><span class="k">&theta;<sub>p</sub> for &epsilon;<sub>1</sub></span><span class="v"><b id="ro_tp">—</b> <i>deg</i></span></div>
+        <div class="res"><span class="k">&gamma;<sub>max</sub> (in-plane)</span><span class="v"><b id="ro_gmax">—</b> <i>&micro;&epsilon;</i></span></div>
+      </div>
+
+      <h3>Stress state (plane stress)</h3>
+      <div class="results">
+        <div class="res"><span class="k">&sigma;<sub>x</sub></span><span class="v"><b id="ro_sx">—</b> <i>MPa</i></span></div>
+        <div class="res"><span class="k">&sigma;<sub>y</sub></span><span class="v"><b id="ro_sy">—</b> <i>MPa</i></span></div>
+        <div class="res"><span class="k">&tau;<sub>xy</sub></span><span class="v"><b id="ro_txy">—</b> <i>MPa</i></span></div>
+        <div class="res"><span class="k">&sigma;<sub>1</sub></span><span class="v"><b id="ro_s1">—</b> <i>MPa</i></span></div>
+        <div class="res"><span class="k">&sigma;<sub>2</sub></span><span class="v"><b id="ro_s2">—</b> <i>MPa</i></span></div>
+        <div class="res"><span class="k">Shear modulus G</span><span class="v"><b id="ro_G">—</b> <i>GPa</i></span></div>
+      </div>
+
+      <p class="hint">
+        Principal stress directions coincide with the principal strain directions
+        for an isotropic material.
+      </p>
+    </section>
+  </div>
+
+  <div class="layout layout-figs">
+    <figure class="card fig">
+      <h2>Mohr&rsquo;s Circle of Strain</h2>
+      <div id="mohr-strain"></div>
+      <figcaption>
+        &epsilon; plotted to the right, &gamma;/2 plotted <strong>downward positive</strong>.
+        The circle radius is
+        &radic;[(&epsilon;<sub>x</sub>&minus;&epsilon;<sub>y</sub>)&sup2;/4 + (&gamma;<sub>xy</sub>/2)&sup2;].
+      </figcaption>
+    </figure>
+
+    <figure class="card fig">
+      <h2>Rotated Strain Element</h2>
+      <div id="element-strain"></div>
+      <figcaption>
+        Element rotated by the principal-strain direction &theta;<sub>p</sub>;
+        the faces carry &epsilon;<sub>1</sub> and &epsilon;<sub>2</sub> with zero shear.
+      </figcaption>
+    </figure>
+  </div>
+
+</section>
+
+<!-- ==================== PANEL 3 : VALIDATION ==================== -->
+<section id="panel-validation" class="panel">
+
+  <div class="card">
+    <h2>Validation scenarios</h2>
+    <p class="hint">
+      Every case below is re-computed live by the same code that drives the
+      two analysis panels, then compared against independently obtained
+      hand-calculation values. A green tick means
+      |computed &minus; expected| &le; tolerance.
+    </p>
+    <div id="validation-out"></div>
+    <p class="hint">
+      The same cases are executed head-less by <code>validation/run_checks.js</code>
+      (run with <code>node validation/run_checks.js</code>).
+    </p>
+  </div>
+
+  <div class="card">
+    <h2>Derivation of the rosette reductions</h2>
+    <p>Starting from the general strain transformation</p>
+    <pre class="math">&epsilon;(&theta;) = &epsilon;<sub>x</sub>cos&sup2;&theta; + &epsilon;<sub>y</sub>sin&sup2;&theta; + &gamma;<sub>xy</sub>sin&theta;cos&theta;</pre>
+
+    <h3>Rectangular (0&deg;, 45&deg;, 90&deg;)</h3>
+    <pre class="math">&epsilon;<sub>0</sub>   = &epsilon;<sub>x</sub>
+&epsilon;<sub>90</sub>  = &epsilon;<sub>y</sub>
+&epsilon;<sub>45</sub>  = &frac12;(&epsilon;<sub>x</sub> + &epsilon;<sub>y</sub> + &gamma;<sub>xy</sub>)
+&rArr; &gamma;<sub>xy</sub> = 2&epsilon;<sub>45</sub> &minus; &epsilon;<sub>0</sub> &minus; &epsilon;<sub>90</sub></pre>
+
+    <h3>Delta (0&deg;, 60&deg;, 120&deg;)</h3>
+    <pre class="math">&epsilon;<sub>60</sub>  = &frac14;&epsilon;<sub>x</sub> + &frac34;&epsilon;<sub>y</sub> + (&radic;3/4)&gamma;<sub>xy</sub>
+&epsilon;<sub>120</sub> = &frac14;&epsilon;<sub>x</sub> + &frac34;&epsilon;<sub>y</sub> &minus; (&radic;3/4)&gamma;<sub>xy</sub>
+
+&epsilon;<sub>60</sub> + &epsilon;<sub>120</sub> = &frac12;&epsilon;<sub>x</sub> + &frac32;&epsilon;<sub>y</sub>
+&rArr; &epsilon;<sub>y</sub> = [2(&epsilon;<sub>60</sub> + &epsilon;<sub>120</sub>) &minus; &epsilon;<sub>0</sub>] / 3
+
+&epsilon;<sub>60</sub> &minus; &epsilon;<sub>120</sub> = (&radic;3/2)&gamma;<sub>xy</sub>
+&rArr; &gamma;<sub>xy</sub> = 2(&epsilon;<sub>60</sub> &minus; &epsilon;<sub>120</sub>) / &radic;3</pre>
+  </div>
+
+</section>
+
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <p>EMT 5203 Experimental Stress Analysis &middot; Practical Exercise &middot; 2D stress and strain rosette analysis.</p>
+  </div>
+</footer>
+
+<script src="js/stress2d.js"></script>
+<script src="js/rosette.js"></script>
+<script src="js/validation_cases.js"></script>
+<script src="js/validate.js"></script>
+<script src="js/mohr.js"></script>
+<script src="js/element.js"></script>
+<script src="js/ui.js"></script>
+
+</body>
+</html>
