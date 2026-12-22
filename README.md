@@ -1,5 +1,7 @@
 # 2D Stress & Strain Rosette Analyser
 
+Live site: https://torq-crs.github.io/Rosette/
+
 Interactive web application for two-dimensional stress transformation and
 strain-rosette analysis, developed for **EMT 5203 Experimental Stress
 Analysis** (BSc Mechatronic Engineering).
